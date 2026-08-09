@@ -1,0 +1,2900 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080912">
+
+<title>Project Bianca — MVP</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#070810;
+  color:#eef2ff;
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:none;
+}
+
+button{font:inherit}
+
+#app{
+  width:100%;
+  height:100%;
+}
+
+.screen{
+  display:none;
+  width:100%;
+  height:100%;
+  overflow:auto;
+  padding:20px;
+  position:relative;
+}
+
+.screen.active{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.card{
+  width:min(720px,94%);
+  padding:28px;
+  background:linear-gradient(145deg,#111624,#090d16);
+  border:1px solid #273248;
+  border-radius:20px;
+  box-shadow:0 20px 60px #0008;
+  animation:cardIn .5s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes cardIn{
+  from{
+    opacity:0;
+    transform:translateY(14px) scale(.98)
+  }
+  to{
+    opacity:1;
+    transform:none
+  }
+}
+
+.hero{text-align:center}
+
+.eyebrow{
+  font-size:10px;
+  letter-spacing:3px;
+  color:#55e7ff;
+}
+
+.hero h1{
+  font-size:clamp(52px,15vw,100px);
+  line-height:.85;
+  letter-spacing:-5px;
+  margin:22px 0;
+}
+
+.hero em{
+  font-style:normal;
+  color:#ff4f91;
+  text-shadow:0 0 25px #ff4f9144;
+}
+
+.card h2{
+  font-size:clamp(32px,8vw,52px);
+  margin:10px 0;
+}
+
+.card>p{
+  color:#aeb8ca;
+  line-height:1.6;
+}
+
+.btn{
+  border:1px solid #55e7ff;
+  background:#55e7ff12;
+  color:#fff;
+  border-radius:10px;
+  padding:13px 18px;
+  margin-top:14px;
+  cursor:pointer;
+  transition:transform .15s,background .15s;
+}
+
+.btn:hover{
+  background:#55e7ff22;
+}
+
+.btn:active{
+  transform:scale(.96);
+}
+
+.btn.pink{
+  border-color:#ff4f91;
+  background:#ff4f9112;
+}
+
+.btn.pink:hover{
+  background:#ff4f9122;
+}
+
+.btn:disabled{
+  opacity:.5;
+  cursor:default;
+}
+
+.hidden{
+  display:none!important;
+}
+
+.evidence{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:22px 0;
+}
+
+.evidence div{
+  padding:16px;
+  background:#080c14;
+  border:1px solid #202a3d;
+  border-radius:12px;
+}
+
+.evidence small{
+  color:#728097;
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+.evidence b{
+  display:block;
+  font-size:32px;
+  margin:10px 0;
+}
+
+.evidence p{
+  font-size:13px;
+}
+
+.success{
+  color:#8ff7bd!important;
+}
+
+.meter{
+  height:9px;
+  background:#202a3d;
+  border-radius:20px;
+  overflow:hidden;
+  margin:25px 0 8px;
+}
+
+.meter i{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#ff4f91,#ff9ac4);
+  transition:.1s;
+}
+
+.card>strong{
+  display:block;
+  text-align:center;
+  font-size:28px;
+}
+
+.quiz{
+  margin-top:25px;
+  padding:18px;
+  background:#080c14;
+  border-radius:12px;
+  border:1px solid #202a3d;
+}
+
+.choice{
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:12px;
+  margin:8px 0;
+  border:1px solid #2a3549;
+  border-radius:9px;
+  background:#111827;
+  color:#fff;
+  cursor:pointer;
+  transition:transform .1s;
+}
+
+.choice:active{
+  transform:scale(.98);
+}
+
+.choice.ok{
+  border-color:#55f0a3;
+  box-shadow:0 0 14px #55f0a344;
+}
+
+.choice.bad{
+  border-color:#ff4f91;
+}
+
+/* GAME */
+
+.game{
+  width:min(900px,100%);
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+.gamebar{
+  height:52px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 14px;
+  font-size:11px;
+  background:#0c111c;
+  letter-spacing:1px;
+  flex:0 0 auto;
+}
+
+.gamebar b{
+  color:#55e7ff;
+}
+
+.gb-mid{
+  color:#8b96ab;
+  flex:1;
+  text-align:center;
+}
+
+.gb-right{
+  color:#ff4f91;
+  font-size:15px;
+  letter-spacing:3px;
+  transition:transform .15s;
+}
+
+.gb-right.hit{
+  transform:scale(1.3);
+}
+
+.canvasWrap{
+  position:relative;
+  flex:1;
+  min-height:0;
+}
+
+.game canvas{
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+  user-select:none;
+}
+
+.banner{
+  position:absolute;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:10px 22px;
+  background:#060912ee;
+  border:1px solid #55e7ff55;
+  border-radius:10px;
+  font-size:14px;
+  letter-spacing:2px;
+  color:#55e7ff;
+  animation:bannerIn .35s ease;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+@keyframes bannerIn{
+  from{
+    opacity:0;
+    transform:translateX(-50%) translateY(-10px)
+  }
+  to{
+    opacity:1;
+    transform:translateX(-50%) translateY(0)
+  }
+}
+
+.speech{
+  position:absolute;
+  bottom:14px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(88%,600px);
+  padding:10px;
+  background:#060912ee;
+  border:1px solid #29354b;
+  border-radius:10px;
+  text-align:center;
+  font-size:12px;
+  pointer-events:none;
+}
+
+.pad{
+  height:115px;
+  background:#0c111c;
+  display:grid;
+  grid-template-columns:48px 48px 48px;
+  grid-template-rows:43px 43px;
+  gap:5px;
+  justify-content:center;
+  align-content:center;
+  padding-top:4px;
+  flex:0 0 auto;
+  touch-action:none;
+}
+
+.pad button{
+  border:1px solid #2a3549;
+  background:#141d2c;
+  color:#fff;
+  border-radius:8px;
+  transition:background .1s,transform .1s;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+.pad button:active{
+  background:#243349;
+  transform:scale(.94);
+}
+
+.pad button:first-child{
+  grid-column:2;
+}
+
+.pad button:nth-child(2){
+  grid-column:1;
+  grid-row:2;
+}
+
+.pad button:nth-child(3){
+  grid-column:2;
+  grid-row:2;
+}
+
+.pad button:nth-child(4){
+  grid-column:3;
+  grid-row:2;
+}
+
+/* FINAL */
+
+.final{
+  text-align:center;
+}
+
+.heart{
+  font-size:90px;
+  color:#ff4f91;
+  text-shadow:0 0 30px #ff4f91;
+  animation:pulse 1.2s infinite;
+}
+
+.heart.broken{
+  animation:none;
+  filter:grayscale(.2);
+}
+
+@keyframes pulse{
+  50%{
+    transform:scale(1.1)
+  }
+}
+
+.message{
+  margin-top:20px;
+  padding:18px;
+  text-align:left;
+  white-space:pre-line;
+  line-height:1.7;
+  border:1px solid #4a1c36;
+  border-radius:12px;
+  background:#ff4f910b;
+  color:#f4dce7;
+  animation:cardIn .4s ease;
+}
+
+#confetti{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:50;
+  display:none;
+}
+
+#confetti.on{
+  display:block;
+}
+
+.music-toggle{
+  position:fixed;
+  top:14px;
+  right:14px;
+  z-index:60;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#0c111cdd;
+  border:1px solid #2a3549;
+  color:#fff;
+  font-size:17px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  backdrop-filter:blur(4px);
+  transition:transform .15s,border-color .15s;
+}
+
+.music-toggle:active{
+  transform:scale(.9);
+}
+
+.music-toggle.muted{
+  color:#728097;
+  border-color:#202a3d;
+}
+
+@media(max-width:600px){
+
+  .evidence{
+    grid-template-columns:1fr;
+  }
+
+  .card{
+    padding:22px;
+  }
+
+  .screen{
+    padding:12px;
+  }
+
+  .gamebar{
+    font-size:9.5px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  .card,
+  .banner,
+  .message,
+  .heart{
+    animation:none!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main id="app">
+
+<!-- START -->
+
+<section id="start" class="screen active">
+
+  <div class="card hero">
+
+    <span class="eyebrow">
+      CLASSIFIED // CASE B-001
+    </span>
+
+    <h1>
+      PROJECT<br>
+      <em>BIANCA</em>
+    </h1>
+
+    <p>
+      A tiny interactive mission about one very important person.
+    </p>
+
+    <button class="btn pink" data-next="briefing">
+      START MISSION ❤️
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- BRIEFING -->
+
+<section id="briefing" class="screen">
+
+  <div class="card">
+
+    <span class="eyebrow">
+      PHASE 01 // INVESTIGATION
+    </span>
+
+    <h2>The Evidence</h2>
+
+    <div class="evidence">
+
+      <div>
+        <small>CLUE 01</small>
+        <b>🥋</b>
+        <p>The story began around BJJ.</p>
+      </div>
+
+      <div>
+        <small>CLUE 02</small>
+        <b>🍟</b>
+        <p>A first date involved McDonald's.</p>
+      </div>
+
+      <div>
+        <small>CLUE 03</small>
+        <b>❤️</b>
+        <p>The investigator became suspiciously attached.</p>
+      </div>
+
+    </div>
+
+    <button class="btn" id="decrypt">
+      DECRYPT FINAL CLUE
+    </button>
+
+    <p id="clue" class="success hidden">
+      Conclusion: Bianca may be responsible for all of this.
+    </p>
+
+    <button class="btn pink hidden" id="toExperiment">
+      CONTINUE →
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- EXPERIMENT -->
+
+<section id="experiment" class="screen">
+
+  <div class="card">
+
+    <span class="eyebrow">
+      PHASE 02 // EXPERIMENT
+    </span>
+
+    <h2>Love Detector</h2>
+
+    <p>
+      Run the highly scientific test.
+    </p>
+
+    <div class="meter">
+      <i id="meter"></i>
+    </div>
+
+    <strong id="percent">
+      0%
+    </strong>
+
+    <button class="btn" id="test">
+      RUN TEST
+    </button>
+
+    <div class="quiz hidden" id="quiz">
+
+      <p>
+        <b>Scientific question:</b><br>
+        How cute is Bianca?
+      </p>
+
+      <button class="choice" data-ok="1">
+        Dangerously adorable.
+      </button>
+
+      <button class="choice" data-ok="0">
+        We need more research.
+      </button>
+
+      <p id="quizResult"></p>
+
+    </div>
+
+    <button class="btn pink hidden" id="play">
+      ENTER THE MEMORY 🎮
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- GAME -->
+
+<section id="game" class="screen">
+
+  <div class="game">
+
+    <div class="gamebar">
+
+      <span class="gb-left">
+        LEVEL <b id="levelNum">1</b>/3
+      </span>
+
+      <span class="gb-mid" id="objective">
+        Collect every memory.
+      </span>
+
+      <span class="gb-right" id="lives">
+        ❤❤❤
+      </span>
+
+    </div>
+
+    <div class="canvasWrap">
+
+      <canvas id="canvas"></canvas>
+
+      <div class="banner hidden" id="banner"></div>
+
+      <div class="speech" id="speech">
+        Find the memories. Avoid the doubts.
+      </div>
+
+    </div>
+
+    <!-- MOBILE CONTROLS -->
+
+    <div class="pad">
+
+      <button data-key="ArrowUp" aria-label="Move up">
+        ▲
+      </button>
+
+      <button data-key="ArrowLeft" aria-label="Move left">
+        ◀
+      </button>
+
+      <button data-key="ArrowDown" aria-label="Move down">
+        ▼
+      </button>
+
+      <button data-key="ArrowRight" aria-label="Move right">
+        ▶
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- GAME OVER -->
+
+<section id="gameover" class="screen">
+
+  <div class="card final">
+
+    <span class="eyebrow">
+      MISSION FAILED
+    </span>
+
+    <div class="heart broken">
+      💔
+    </div>
+
+    <h2>
+      OUT OF ATTEMPTS.
+    </h2>
+
+    <p>
+      Every love story has a few retries. Try again?
+    </p>
+
+    <button class="btn pink" id="retryBtn">
+      RETRY MISSION
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- FINAL -->
+
+<section id="final" class="screen">
+
+  <div class="card final">
+
+    <span class="eyebrow">
+      MISSION COMPLETE
+    </span>
+
+    <div class="heart">
+      ♥
+    </div>
+
+    <h2>
+      CASE SOLVED.
+    </h2>
+
+    <p>
+      <b>Conclusion:</b>
+      Bianca stole Hussain's heart.
+    </p>
+
+    <button class="btn pink" id="messageBtn">
+      OPEN CLASSIFIED MESSAGE 💌
+    </button>
+
+    <div id="message" class="message hidden"></div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<!-- MUSIC -->
+
+<button
+  id="muteBtn"
+  class="music-toggle hidden"
+  aria-label="Toggle music"
+  title="Toggle music">
+  🔊
+</button>
+
+<audio id="bgm" loop preload="auto">
+
+  <source src="song.mp3" type="audio/mpeg">
+  <source src="song.ogg" type="audio/ogg">
+
+</audio>
+
+<canvas id="confetti"></canvas>
+
+
+<script>
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+const $ = s => document.querySelector(s);
+
+const $$ = s => document.querySelectorAll(s);
+
+function show(id){
+
+  $$(".screen").forEach(s =>
+    s.classList.remove("active")
+  );
+
+  const screen = $("#" + id);
+
+  if(screen){
+    screen.classList.add("active");
+  }
+
+}
+
+function clamp(v,a,b){
+
+  return Math.max(a,Math.min(b,v));
+
+}
+
+function rand(a,b){
+
+  return a + Math.random() * (b-a);
+
+}
+
+
+/* =========================================================
+   SOUND EFFECTS
+========================================================= */
+
+let actx = null;
+
+function audio(){
+
+  if(!actx){
+
+    try{
+
+      actx =
+        new (window.AudioContext ||
+        window.webkitAudioContext)();
+
+    }catch(e){
+
+      actx = null;
+
+    }
+
+  }
+
+  return actx;
+
+}
+
+function beep(freq,dur,type,vol){
+
+  const ctx = audio();
+
+  if(!ctx) return;
+
+  if(ctx.state === "suspended"){
+    ctx.resume().catch(()=>{});
+  }
+
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+
+  o.type = type || "sine";
+
+  o.frequency.value = freq;
+
+  g.gain.value =
+    vol == null ? 0.06 : vol;
+
+  o.connect(g);
+  g.connect(ctx.destination);
+
+  const t = ctx.currentTime;
+
+  g.gain.setValueAtTime(
+    g.gain.value,
+    t
+  );
+
+  g.gain.exponentialRampToValueAtTime(
+    0.001,
+    t + dur
+  );
+
+  o.start(t);
+  o.stop(t + dur);
+
+}
+
+const sfx = {
+
+  pickup:()=>{
+    beep(660,.12,"triangle",.07);
+    beep(880,.14,"triangle",.05);
+  },
+
+  hit:()=>{
+    beep(160,.25,"sawtooth",.08);
+  },
+
+  level:()=>{
+    beep(523,.12,"sine",.06);
+
+    setTimeout(
+      ()=>beep(784,.18,"sine",.06),
+      110
+    );
+  },
+
+  win:()=>{
+    [523,659,784,1046].forEach(
+      (f,i)=>{
+        setTimeout(
+          ()=>beep(f,.22,"sine",.06),
+          i*100
+        );
+      }
+    );
+  },
+
+  lose:()=>{
+    beep(300,.18,"sawtooth",.07);
+
+    setTimeout(
+      ()=>beep(180,.3,"sawtooth",.07),
+      140
+    );
+  }
+
+};
+
+
+/* =========================================================
+   BACKGROUND MUSIC
+========================================================= */
+
+const bgm = $("#bgm");
+const muteBtn = $("#muteBtn");
+
+let musicWanted =
+  localStorage.getItem("bianca_music") !== "0";
+
+let audioAvailable = false;
+let audioUnlocked = false;
+
+bgm.volume = 0;
+
+bgm.addEventListener(
+  "canplay",
+  ()=>{
+
+    if(audioAvailable) return;
+
+    audioAvailable = true;
+
+    muteBtn.classList.remove("hidden");
+
+    updateMuteIcon();
+
+  },
+  {once:true}
+);
+
+bgm.addEventListener(
+  "error",
+  ()=>{
+    audioAvailable = false;
+    muteBtn.classList.add("hidden");
+  }
+);
+
+function updateMuteIcon(){
+
+  muteBtn.textContent =
+    musicWanted ? "🔊" : "🔇";
+
+  muteBtn.classList.toggle(
+    "muted",
+    !musicWanted
+  );
+
+}
+
+function fadeVolume(target){
+
+  clearInterval(fadeVolume._t);
+
+  fadeVolume._t =
+    setInterval(()=>{
+
+      const step = .05;
+
+      if(bgm.volume < target){
+
+        bgm.volume =
+          Math.min(
+            target,
+            bgm.volume + step
+          );
+
+      }else if(bgm.volume > target){
+
+        bgm.volume =
+          Math.max(
+            target,
+            bgm.volume - step
+          );
+
+      }else{
+
+        clearInterval(fadeVolume._t);
+
+      }
+
+    },60);
+
+}
+
+function startMusicIfWanted(){
+
+  if(!audioAvailable || !musicWanted)
+    return;
+
+  bgm.play()
+    .then(()=>fadeVolume(.5))
+    .catch(()=>{});
+
+}
+
+function unlockAudio(){
+
+  if(audioUnlocked) return;
+
+  audioUnlocked = true;
+
+  const ctx = audio();
+
+  if(ctx && ctx.state === "suspended"){
+    ctx.resume().catch(()=>{});
+  }
+
+  startMusicIfWanted();
+
+}
+
+document.addEventListener(
+  "pointerdown",
+  unlockAudio,
+  {once:true}
+);
+
+document.addEventListener(
+  "keydown",
+  unlockAudio,
+  {once:true}
+);
+
+muteBtn.onclick = ()=>{
+
+  musicWanted = !musicWanted;
+
+  localStorage.setItem(
+    "bianca_music",
+    musicWanted ? "1" : "0"
+  );
+
+  updateMuteIcon();
+
+  if(musicWanted){
+
+    startMusicIfWanted();
+
+  }else{
+
+    fadeVolume(0);
+
+    setTimeout(()=>{
+
+      if(!musicWanted)
+        bgm.pause();
+
+    },350);
+
+  }
+
+};
+
+
+/* =========================================================
+   SCREEN NAVIGATION
+========================================================= */
+
+$$("[data-next]").forEach(
+  b => {
+
+    b.onclick = ()=>{
+      show(b.dataset.next);
+    };
+
+  }
+);
+
+
+$("#decrypt").onclick = ()=>{
+
+  $("#clue").classList.remove("hidden");
+
+  $("#decrypt").classList.add("hidden");
+
+  $("#toExperiment")
+    .classList.remove("hidden");
+
+};
+
+
+$("#toExperiment").onclick = ()=>{
+
+  show("experiment");
+
+};
+
+
+let tested = false;
+
+$("#test").onclick = ()=>{
+
+  if(tested) return;
+
+  tested = true;
+
+  $("#test").disabled = true;
+
+  let n = 0;
+
+  const t = setInterval(()=>{
+
+    n = Math.min(
+      100,
+      n + 5 + Math.floor(Math.random()*8)
+    );
+
+    $("#meter").style.width =
+      n + "%";
+
+    $("#percent").textContent =
+      n + "%";
+
+    if(n === 100){
+
+      clearInterval(t);
+
+      $("#quiz")
+        .classList.remove("hidden");
+
+    }
+
+  },70);
+
+};
+
+
+$$(".choice").forEach(
+  b => {
+
+    b.onclick = ()=>{
+
+      $$(".choice").forEach(
+        x =>
+          x.classList.remove(
+            "ok",
+            "bad"
+          )
+      );
+
+      const ok =
+        b.dataset.ok === "1";
+
+      b.classList.add(
+        ok ? "ok" : "bad"
+      );
+
+      $("#quizResult").textContent =
+        ok
+          ? "Correct. Science agrees. ❤️"
+          : "Incorrect. Please try being more realistic.";
+
+      if(ok){
+
+        $("#play")
+          .classList.remove("hidden");
+
+      }
+
+    };
+
+  }
+);
+
+
+$("#play").onclick = ()=>{
+
+  show("game");
+
+  startGame();
+
+};
+
+
+$("#retryBtn").onclick = ()=>{
+
+  show("game");
+
+  startGame();
+
+};
+
+
+/* =========================================================
+   GAME STATE
+========================================================= */
+
+let canvas;
+let ctx;
+
+let W;
+let H;
+let dpr;
+
+let player;
+
+let keys = {};
+
+let joy = {
+  active:false,
+  dx:0,
+  dy:0,
+  id:null,
+  originX:0,
+  originY:0
+};
+
+let hearts = [];
+let enemies = [];
+let particles = [];
+
+let level = 0;
+let lives = 3;
+let invuln = 0;
+let shake = 0;
+
+let running = false;
+let last = 0;
+
+let phase = "play";
+
+let exitPoint = null;
+let biancaPoint = null;
+
+const TOTAL_LEVELS = 3;
+
+const LEVEL_CFG = [
+
+  {
+    hearts:3,
+    enemies:1
+  },
+
+  {
+    hearts:4,
+    enemies:2
+  },
+
+  {
+    hearts:5,
+    enemies:3
+  }
+
+];
+
+const HEART_LABELS = [
+
+  "A BJJ memory found. 🥋",
+
+  "First-date evidence found. 🍟",
+
+  "One more piece of the story. ❤️",
+
+  "A late-night call, recovered. 📞",
+
+  "A shared joke, only yours two. 😄"
+
+];
+
+
+/* =========================================================
+   START GAME
+========================================================= */
+
+function startGame(){
+
+  canvas = $("#canvas");
+
+  ctx = canvas.getContext("2d");
+
+  level = 0;
+
+  lives = 3;
+
+  running = true;
+
+  last = 0;
+
+  resize();
+
+  initLevel(0);
+
+  requestAnimationFrame(loop);
+
+}
+
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+function resize(){
+
+  if(!canvas) return;
+
+  const r =
+    canvas.parentElement
+      .getBoundingClientRect();
+
+  dpr =
+    Math.min(
+      2,
+      window.devicePixelRatio || 1
+    );
+
+  W =
+    Math.max(
+      300,
+      r.width | 0
+    );
+
+  H =
+    Math.max(
+      200,
+      r.height | 0
+    );
+
+  canvas.width = W * dpr;
+
+  canvas.height = H * dpr;
+
+  ctx.setTransform(
+    dpr,
+    0,
+    0,
+    dpr,
+    0,
+    0
+  );
+
+}
+
+addEventListener(
+  "resize",
+  resize
+);
+
+addEventListener(
+  "blur",
+  ()=>{
+    keys = {};
+
+    joy.active = false;
+
+    joy.dx = 0;
+    joy.dy = 0;
+  }
+);
+
+
+/* =========================================================
+   LEVEL INITIALIZATION
+========================================================= */
+
+function initLevel(idx){
+
+  phase = "play";
+
+  invuln = 90;
+
+  exitPoint = null;
+
+  biancaPoint = null;
+
+  particles = [];
+
+  const cfg =
+    LEVEL_CFG[idx];
+
+  player = {
+
+    x:W/2,
+
+    y:H-46,
+
+    r:10,
+
+    speed:3.6
+
+  };
+
+
+  /* HEARTS */
+
+  hearts = [];
+
+  const cols =
+    cfg.hearts;
+
+  for(let i=0;i<cols;i++){
+
+    hearts.push({
+
+      x:
+        W *
+        (
+          .15 +
+          (.7*i) /
+          Math.max(1,cols-1)
+        )
+        +
+        rand(-14,14),
+
+      y:
+        H * rand(.16,.42),
+
+      got:false
+
+    });
+
+  }
+
+
+  /* ENEMIES */
+
+  enemies = [];
+
+  for(
+    let i=0;
+    i<cfg.enemies;
+    i++
+  ){
+
+    const horiz =
+      i % 2 === 0;
+
+    if(horiz){
+
+      const y =
+        H * rand(.3,.65);
+
+      enemies.push({
+
+        kind:"h",
+
+        x:W*.5,
+
+        y,
+
+        x0:W*.15,
+
+        x1:W*.85,
+
+        speed:
+          1.5 +
+          level*.4 +
+          rand(0,.3),
+
+        dir:1
+
+      });
+
+    }else{
+
+      const x =
+        W * rand(.25,.75);
+
+      enemies.push({
+
+        kind:"v",
+
+        x,
+
+        y:H*.5,
+
+        y0:H*.22,
+
+        y1:H*.7,
+
+        speed:
+          1.4 +
+          level*.4 +
+          rand(0,.3),
+
+        dir:1
+
+      });
+
+    }
+
+  }
+
+
+  $("#levelNum").textContent =
+    String(idx+1);
+
+  $("#objective").textContent =
+    "Collect every memory.";
+
+  $("#speech").textContent =
+    idx === 0
+      ? "Find the memories. Avoid the doubts."
+      : "New memories. Watch for the doubts.";
+
+  updateLivesUI();
+
+  banner(
+    "LEVEL " + (idx+1)
+  );
+
+}
+
+
+/* =========================================================
+   LIVES
+========================================================= */
+
+function updateLivesUI(){
+
+  $("#lives").textContent =
+    "❤".repeat(lives) +
+    "🖤".repeat(3-lives);
+
+  const el = $("#lives");
+
+  el.classList.remove("hit");
+
+  void el.offsetWidth;
+
+  el.classList.add("hit");
+
+}
+
+
+/* =========================================================
+   BANNER
+========================================================= */
+
+function banner(text){
+
+  const b = $("#banner");
+
+  b.textContent = text;
+
+  b.classList.remove("hidden");
+
+  clearTimeout(
+    banner._t
+  );
+
+  banner._t =
+    setTimeout(
+      ()=>b.classList.add("hidden"),
+      1100
+    );
+
+}
+
+
+/* =========================================================
+   KEYBOARD CONTROLS
+========================================================= */
+
+addEventListener(
+  "keydown",
+  e=>{
+
+    if(
+      e.key.startsWith("Arrow") ||
+      "wasdWASD".includes(e.key)
+    ){
+
+      e.preventDefault();
+
+    }
+
+    keys[e.key] = 1;
+
+  }
+);
+
+addEventListener(
+  "keyup",
+  e=>{
+
+    keys[e.key] = 0;
+
+  }
+);
+
+
+/* =========================================================
+   FIXED MOBILE BUTTON CONTROLS
+========================================================= */
+
+/*
+  IMPORTANT FIX:
+
+  The buttons contain:
+
+  data-key="ArrowUp"
+  data-key="ArrowLeft"
+  data-key="ArrowDown"
+  data-key="ArrowRight"
+
+  The previous code tried to translate these
+  through a map expecting "up", "down", etc.
+
+  That produced undefined keys.
+
+  We now use data-key directly.
+*/
+
+$$(".pad button").forEach(
+  b=>{
+
+    const k =
+      b.dataset.key;
+
+    if(!k) return;
+
+
+    const press = e=>{
+
+      e.preventDefault();
+
+      keys[k] = 1;
+
+      try{
+
+        b.setPointerCapture(
+          e.pointerId
+        );
+
+      }catch(_){}
+
+    };
+
+
+    const release = e=>{
+
+      e.preventDefault();
+
+      keys[k] = 0;
+
+    };
+
+
+    b.addEventListener(
+      "pointerdown",
+      press
+    );
+
+    b.addEventListener(
+      "pointerup",
+      release
+    );
+
+    b.addEventListener(
+      "pointercancel",
+      release
+    );
+
+    b.addEventListener(
+      "lostpointercapture",
+      ()=>{
+        keys[k] = 0;
+      }
+    );
+
+  }
+);
+
+
+/*
+  Safety release:
+  prevents a button from staying pressed
+  if the finger leaves the screen.
+*/
+
+function releasePadKeys(){
+
+  [
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight"
+  ].forEach(
+    k => keys[k] = 0
+  );
+
+}
+
+addEventListener(
+  "pointerup",
+  releasePadKeys
+);
+
+addEventListener(
+  "pointercancel",
+  releasePadKeys
+);
+
+
+/* =========================================================
+   TOUCH JOYSTICK
+========================================================= */
+
+function canvasPointerDown(e){
+
+  if(!canvas) return;
+
+  const r =
+    canvas.getBoundingClientRect();
+
+  joy.active = true;
+
+  joy.id = e.pointerId;
+
+  joy.originX =
+    e.clientX - r.left;
+
+  joy.originY =
+    e.clientY - r.top;
+
+  joy.dx = 0;
+
+  joy.dy = 0;
+
+  try{
+
+    canvas.setPointerCapture(
+      e.pointerId
+    );
+
+  }catch(_){}
+
+}
+
+
+function canvasPointerMove(e){
+
+  if(
+    !joy.active ||
+    e.pointerId !== joy.id
+  ){
+
+    return;
+
+  }
+
+  const r =
+    canvas.getBoundingClientRect();
+
+  const x =
+    e.clientX - r.left;
+
+  const y =
+    e.clientY - r.top;
+
+  let dx =
+    x - joy.originX;
+
+  let dy =
+    y - joy.originY;
+
+  const d =
+    Math.hypot(dx,dy) || 1;
+
+  const m =
+    Math.min(1,d/40);
+
+  joy.dx =
+    (dx/d)*m;
+
+  joy.dy =
+    (dy/d)*m;
+
+}
+
+
+function canvasPointerUp(e){
+
+  if(
+    e.pointerId === joy.id
+  ){
+
+    joy.active = false;
+
+    joy.dx = 0;
+
+    joy.dy = 0;
+
+  }
+
+}
+
+
+/* =========================================================
+   DRAWING
+========================================================= */
+
+function heartPath(x,y,s){
+
+  ctx.save();
+
+  ctx.translate(x,y);
+
+  ctx.beginPath();
+
+  ctx.moveTo(
+    0,
+    s*.35
+  );
+
+  ctx.bezierCurveTo(
+    -s*1.2,
+    -s*.35,
+    -s*.65,
+    -s,
+    0,
+    -s*.45
+  );
+
+  ctx.bezierCurveTo(
+    s*.65,
+    -s,
+    s*1.2,
+    -s*.35,
+    0,
+    s*.35
+  );
+
+  ctx.closePath();
+
+  ctx.fill();
+
+  ctx.restore();
+
+}
+
+
+function person(x,y,opts){
+
+  opts = opts || {};
+
+  const c =
+    opts.color || "#55e7ff";
+
+  ctx.save();
+
+  if(opts.alpha != null)
+    ctx.globalAlpha =
+      opts.alpha;
+
+  ctx.fillStyle = c;
+
+  ctx.shadowColor = c;
+
+  ctx.shadowBlur = 12;
+
+  ctx.beginPath();
+
+  ctx.arc(
+    x,
+    y-13,
+    8,
+    0,
+    Math.PI*2
+  );
+
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle =
+    opts.bodyColor ||
+    "#193244";
+
+  ctx.fillRect(
+    x-9,
+    y-5,
+    18,
+    19
+  );
+
+  ctx.fillStyle = c;
+
+  ctx.fillRect(
+    x-10,
+    y+14,
+    7,
+    10
+  );
+
+  ctx.fillRect(
+    x+3,
+    y+14,
+    7,
+    10
+  );
+
+  ctx.restore();
+
+}
+
+
+function doubt(x,y,r,t){
+
+  ctx.save();
+
+  ctx.translate(x,y);
+
+  ctx.rotate(t*.6);
+
+  ctx.fillStyle = "#ff2d55";
+
+  ctx.shadowColor = "#ff2d55";
+
+  ctx.shadowBlur = 16;
+
+  ctx.beginPath();
+
+  const spikes = 8;
+
+  for(
+    let i=0;
+    i<spikes*2;
+    i++
+  ){
+
+    const rad =
+      i%2===0
+        ? r
+        : r*.5;
+
+    const a =
+      Math.PI*i/spikes;
+
+    const px =
+      Math.cos(a)*rad;
+
+    const py =
+      Math.sin(a)*rad;
+
+    if(i===0){
+
+      ctx.moveTo(px,py);
+
+    }else{
+
+      ctx.lineTo(px,py);
+
+    }
+
+  }
+
+  ctx.closePath();
+
+  ctx.fill();
+
+  ctx.restore();
+
+}
+
+
+function spawnBurst(x,y,color){
+
+  for(let i=0;i<14;i++){
+
+    const a =
+      rand(0,Math.PI*2);
+
+    const sp =
+      rand(1,3.4);
+
+    particles.push({
+
+      x,
+      y,
+
+      vx:
+        Math.cos(a)*sp,
+
+      vy:
+        Math.sin(a)*sp,
+
+      life:30,
+
+      color
+
+    });
+
+  }
+
+}
+
+
+/* =========================================================
+   DRAW GAME
+========================================================= */
+
+function draw(ts){
+
+  ctx.save();
+
+  if(shake > 0){
+
+    ctx.translate(
+      rand(-shake,shake),
+      rand(-shake,shake)
+    );
+
+  }
+
+  ctx.clearRect(
+    -10,
+    -10,
+    W+20,
+    H+20
+  );
+
+  ctx.fillStyle =
+    "#071014";
+
+  ctx.fillRect(
+    0,
+    0,
+    W,
+    H
+  );
+
+
+  /* GRID */
+
+  ctx.strokeStyle =
+    "#ffffff0b";
+
+  for(
+    let x=0;
+    x<W;
+    x+=40
+  ){
+
+    ctx.beginPath();
+
+    ctx.moveTo(x,0);
+
+    ctx.lineTo(x,H);
+
+    ctx.stroke();
+
+  }
+
+  for(
+    let y=0;
+    y<H;
+    y+=40
+  ){
+
+    ctx.beginPath();
+
+    ctx.moveTo(0,y);
+
+    ctx.lineTo(W,y);
+
+    ctx.stroke();
+
+  }
+
+
+  ctx.strokeStyle =
+    "#55e7ff55";
+
+  ctx.strokeRect(
+    18,
+    18,
+    W-36,
+    H-36
+  );
+
+
+  /* HEARTS */
+
+  hearts.forEach(
+    h=>{
+
+      if(h.got) return;
+
+      ctx.fillStyle =
+        "#ff4f91";
+
+      ctx.shadowColor =
+        "#ff4f91";
+
+      ctx.shadowBlur = 18;
+
+      heartPath(
+        h.x,
+        h.y,
+        12 +
+        Math.sin(
+          ts/260+h.x
+        )*1.6
+      );
+
+      ctx.shadowBlur = 0;
+
+    }
+  );
+
+
+  /* ENEMIES */
+
+  enemies.forEach(
+    en =>
+      doubt(
+        en.x,
+        en.y,
+        12,
+        ts/260
+      )
+  );
+
+
+  /* EXIT */
+
+  if(exitPoint){
+
+    ctx.fillStyle =
+      "#55e7ff";
+
+    ctx.font =
+      "22px system-ui";
+
+    ctx.textAlign =
+      "center";
+
+    ctx.fillText(
+      "➜",
+      exitPoint.x,
+      exitPoint.y+8
+    );
+
+    ctx.strokeStyle =
+      "#55e7ff88";
+
+    ctx.beginPath();
+
+    ctx.arc(
+      exitPoint.x,
+      exitPoint.y,
+      22+
+      Math.sin(ts/200)*3,
+      0,
+      Math.PI*2
+    );
+
+    ctx.stroke();
+
+  }
+
+
+  /* BIANCA */
+
+  if(biancaPoint){
+
+    person(
+      biancaPoint.x,
+      biancaPoint.y,
+      {
+        color:"#ff4f91",
+        bodyColor:"#5b2445"
+      }
+    );
+
+    ctx.fillStyle="#fff";
+
+    ctx.font =
+      "12px system-ui";
+
+    ctx.textAlign =
+      "center";
+
+    ctx.fillText(
+      "BIANCA",
+      biancaPoint.x,
+      biancaPoint.y-28
+    );
+
+  }
+
+
+  /* PLAYER */
+
+  const flashing =
+    invuln > 0 &&
+    Math.floor(invuln/5)%2===0;
+
+  person(
+    player.x,
+    player.y,
+    {
+      alpha:
+        flashing ? .35 : 1
+    }
+  );
+
+
+  /* PARTICLES */
+
+  particles.forEach(
+    p=>{
+
+      ctx.globalAlpha =
+        Math.max(
+          0,
+          p.life/30
+        );
+
+      ctx.fillStyle =
+        p.color;
+
+      ctx.beginPath();
+
+      ctx.arc(
+        p.x,
+        p.y,
+        3,
+        0,
+        Math.PI*2
+      );
+
+      ctx.fill();
+
+    }
+  );
+
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+
+}
+
+
+/* =========================================================
+   GAME LOOP
+========================================================= */
+
+function loop(ts){
+
+  if(!running)
+    return;
+
+  const dt =
+    clamp(
+      (ts-last)||16,
+      0,
+      40
+    );
+
+  last = ts;
+
+
+  if(shake > 0){
+
+    shake =
+      Math.max(
+        0,
+        shake-.6
+      );
+
+  }
+
+
+  if(invuln > 0)
+    invuln--;
+
+
+  if(phase === "play"){
+
+    let dx =
+      (
+        keys.ArrowRight ||
+        keys.d ||
+        keys.D
+          ? 1 : 0
+      )
+      -
+      (
+        keys.ArrowLeft ||
+        keys.a ||
+        keys.A
+          ? 1 : 0
+      );
+
+
+    let dy =
+      (
+        keys.ArrowDown ||
+        keys.s ||
+        keys.S
+          ? 1 : 0
+      )
+      -
+      (
+        keys.ArrowUp ||
+        keys.w ||
+        keys.W
+          ? 1 : 0
+      );
+
+
+    if(joy.active){
+
+      dx = joy.dx;
+
+      dy = joy.dy;
+
+    }else if(dx && dy){
+
+      dx *= .707;
+
+      dy *= .707;
+
+    }
+
+
+    player.x =
+      clamp(
+        player.x +
+        dx *
+        player.speed *
+        dt/16,
+        28,
+        W-28
+      );
+
+
+    player.y =
+      clamp(
+        player.y +
+        dy *
+        player.speed *
+        dt/16,
+        28,
+        H-28
+      );
+
+
+    /* COLLECT HEARTS */
+
+    hearts.forEach(
+      (h,i)=>{
+
+        if(
+          !h.got &&
+          Math.hypot(
+            player.x-h.x,
+            player.y-h.y
+          ) < 26
+        ){
+
+          h.got = true;
+
+          spawnBurst(
+            h.x,
+            h.y,
+            "#ff4f91"
+          );
+
+          sfx.pickup();
+
+          const remaining =
+            hearts.filter(
+              x=>!x.got
+            ).length;
+
+          $("#speech").textContent =
+            HEART_LABELS[
+              i %
+              HEART_LABELS.length
+            ];
+
+          if(remaining === 0){
+
+            onAllHeartsCollected();
+
+          }
+
+        }
+
+      }
+    );
+
+
+    /* ENEMY COLLISION */
+
+    if(invuln <= 0){
+
+      enemies.forEach(
+        en=>{
+
+          if(
+            Math.hypot(
+              player.x-en.x,
+              player.y-en.y
+            ) < 22
+          ){
+
+            onHit();
+
+          }
+
+        }
+      );
+
+    }
+
+
+    /* ENEMY MOVEMENT */
+
+    enemies.forEach(
+      en=>{
+
+        if(en.kind === "h"){
+
+          en.x +=
+            en.dir *
+            en.speed *
+            dt/16;
+
+          if(
+            en.x < en.x0 ||
+            en.x > en.x1
+          ){
+
+            en.dir *= -1;
+
+          }
+
+        }else{
+
+          en.y +=
+            en.dir *
+            en.speed *
+            dt/16;
+
+          if(
+            en.y < en.y0 ||
+            en.y > en.y1
+          ){
+
+            en.dir *= -1;
+
+          }
+
+        }
+
+      }
+    );
+
+
+    /* EXIT */
+
+    if(
+      exitPoint &&
+      Math.hypot(
+        player.x-exitPoint.x,
+        player.y-exitPoint.y
+      ) < 26
+    ){
+
+      advanceLevel();
+
+    }
+
+
+    /* BIANCA */
+
+    if(
+      biancaPoint &&
+      Math.hypot(
+        player.x-biancaPoint.x,
+        player.y-biancaPoint.y
+      ) < 30
+    ){
+
+      running = false;
+
+      sfx.win();
+
+      show("final");
+
+      return;
+
+    }
+
+  }
+
+
+  /* PARTICLES */
+
+  particles =
+    particles.filter(
+      p=>{
+
+        p.x += p.vx;
+
+        p.y += p.vy;
+
+        p.vy += .05;
+
+        p.life--;
+
+        return p.life > 0;
+
+      }
+    );
+
+
+  draw(ts);
+
+  requestAnimationFrame(loop);
+
+}
+
+
+/* =========================================================
+   HEARTS COMPLETE
+========================================================= */
+
+function onAllHeartsCollected(){
+
+  if(
+    level ===
+    TOTAL_LEVELS-1
+  ){
+
+    $("#objective").textContent =
+      "Find Bianca.";
+
+    biancaPoint = {
+
+      x:W*.5,
+
+      y:H*.16
+
+    };
+
+  }else{
+
+    $("#objective").textContent =
+      "Head to the exit.";
+
+    exitPoint = {
+
+      x:W*.5,
+
+      y:H*.14
+
+    };
+
+  }
+
+}
+
+
+/* =========================================================
+   NEXT LEVEL
+========================================================= */
+
+function advanceLevel(){
+
+  phase = "levelDone";
+
+  sfx.level();
+
+  banner(
+    "LEVEL COMPLETE"
+  );
+
+  setTimeout(
+    ()=>{
+
+      level++;
+
+      initLevel(level);
+
+    },
+    900
+  );
+
+}
+
+
+/* =========================================================
+   PLAYER HIT
+========================================================= */
+
+function onHit(){
+
+  lives--;
+
+  invuln = 100;
+
+  shake = 8;
+
+  sfx.hit();
+
+  updateLivesUI();
+
+  player.x = W/2;
+
+  player.y = H-46;
+
+
+  if(lives <= 0){
+
+    running = false;
+
+    sfx.lose();
+
+    setTimeout(
+      ()=>show("gameover"),
+      250
+    );
+
+  }else{
+
+    $("#speech").textContent =
+      "A doubt got through. Be careful.";
+
+  }
+
+}
+
+
+/* =========================================================
+   CANVAS TOUCH EVENTS
+========================================================= */
+
+$("#game").addEventListener(
+  "pointerdown",
+  e=>{
+
+    if(e.target.id === "canvas"){
+
+      canvasPointerDown(e);
+
+    }
+
+  }
+);
+
+$("#game").addEventListener(
+  "pointermove",
+  canvasPointerMove
+);
+
+$("#game").addEventListener(
+  "pointerup",
+  canvasPointerUp
+);
+
+$("#game").addEventListener(
+  "pointercancel",
+  canvasPointerUp
+);
+
+
+/* =========================================================
+   FINAL MESSAGE
+========================================================= */
+
+$("#messageBtn").onclick = ()=>{
+
+  $("#message").textContent =
+`BIANCA ❤️
+
+You made it through the mission.
+
+The evidence is undeniable:
+you are dealing with a baddie😌😌
+I love you my goofy babes.
+
+CASE CLOSED.
+
+I'd choose you again.
+Every time. ❤️`;
+
+  $("#message")
+    .classList.remove("hidden");
+
+  $("#messageBtn")
+    .classList.add("hidden");
+
+  launchConfetti();
+
+};
+
+
+/* =========================================================
+   CONFETTI
+========================================================= */
+
+function launchConfetti(){
+
+  const c =
+    $("#confetti");
+
+  c.classList.add("on");
+
+  const cctx =
+    c.getContext("2d");
+
+  const d =
+    Math.min(
+      2,
+      devicePixelRatio || 1
+    );
+
+
+  function size(){
+
+    c.width =
+      innerWidth*d;
+
+    c.height =
+      innerHeight*d;
+
+    cctx.setTransform(
+      d,
+      0,
+      0,
+      d,
+      0,
+      0
+    );
+
+  }
+
+  size();
+
+  addEventListener(
+    "resize",
+    size
+  );
+
+
+  const colors = [
+
+    "#ff4f91",
+    "#55e7ff",
+    "#ffd166",
+    "#ffffff"
+
+  ];
+
+
+  const bits =
+    Array.from(
+      {length:90},
+      ()=>({
+
+        x:
+          rand(
+            0,
+            innerWidth
+          ),
+
+        y:
+          rand(
+            -innerHeight,
+            0
+          ),
+
+        r:
+          rand(3,7),
+
+        vy:
+          rand(2,4.5),
+
+        vx:
+          rand(-1,1),
+
+        rot:
+          rand(
+            0,
+            Math.PI*2
+          ),
+
+        vr:
+          rand(-.1,.1),
+
+        color:
+          colors[
+            Math.floor(
+              rand(
+                0,
+                colors.length
+              )
+            )
+          ]
+
+      })
+    );
+
+
+  let frames = 0;
+
+
+  (function tick(){
+
+    frames++;
+
+    cctx.clearRect(
+      0,
+      0,
+      innerWidth,
+      innerHeight
+    );
+
+
+    bits.forEach(
+      b=>{
+
+        b.x += b.vx;
+
+        b.y += b.vy;
+
+        b.rot += b.vr;
+
+        cctx.save();
+
+        cctx.translate(
+          b.x,
+          b.y
+        );
+
+        cctx.rotate(
+          b.rot
+        );
+
+        cctx.fillStyle =
+          b.color;
+
+        cctx.fillRect(
+          -b.r/2,
+          -b.r/2,
+          b.r,
+          b.r*1.6
+        );
+
+        cctx.restore();
+
+      }
+    );
+
+
+    if(frames < 260){
+
+      requestAnimationFrame(
+        tick
+      );
+
+    }else{
+
+      cctx.clearRect(
+        0,
+        0,
+        innerWidth,
+        innerHeight
+      );
+
+      c.classList.remove("on");
+
+    }
+
+  })();
+
+}
+
+</script>
+
+</body>
+</html>
